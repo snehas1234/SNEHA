@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="sql-body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2E9BD6"/>
+      <stop offset="1" stop-color="#1D6FA5"/>
+    </linearGradient>
+  </defs>
+  <path d="M18 34v60c0 9.4 20.6 17 46 17s46-7.6 46-17V34Z" fill="url(#sql-body)"/>
+  <ellipse cx="64" cy="34" rx="46" ry="17" fill="#3BA9E0"/>
+  <ellipse cx="64" cy="34" rx="36" ry="11.5" fill="#2487BC"/>
+  <path d="M18 55c0 9.4 20.6 17 46 17s46-7.6 46-17" fill="none" stroke="#155F8C" stroke-width="3" opacity=".55"/>
+  <path d="M18 76c0 9.4 20.6 17 46 17s46-7.6 46-17" fill="none" stroke="#155F8C" stroke-width="3" opacity=".55"/>
+</svg>

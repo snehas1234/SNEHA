@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#FCFAFB" />
+    <meta
+      name="description"
+      content="Sneha S. is a web developer and MSc Computer Science graduate specialising in Artificial Intelligence, based in Thiruvananthapuram, Kerala."
+    />
+    <meta name="author" content="Sneha S." />
+    <meta property="og:title" content="Sneha S. — Web Developer & AI Graduate" />
+    <meta
+      property="og:description"
+      content="A portfolio of web development, artificial intelligence, and machine learning work by Sneha S."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <title>Sneha S. — Web Developer & AI Graduate</title>
+    <script>
+      ;(() => {
+        try {
+          const stored = localStorage.getItem('sneha-theme')
+          const dark = stored
+            ? stored === 'dark'
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', dark ? '#130D16' : '#FCFAFB')
+        } catch {
+          /* Theme preference is unavailable; keep the light default. */
+        }
+      })()
+    </script>
+    <script type="module" crossorigin src="/assets/index-iQL90iYo.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DTi7o-Z9.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
