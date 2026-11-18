@@ -1,4 +1,4 @@
-import { FiGithub, FiInstagram, FiLinkedin, FiMail } from 'react-icons/fi'
+import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi'
 import type { NavLink, PersonalDetails, SocialLink } from '../types'
 
 export const personal: PersonalDetails = {
@@ -11,8 +11,8 @@ export const personal: PersonalDetails = {
   email: 'snehas012004@gmail.com',
   linkedin: 'https://linkedin.com/in/snehamasterscs',
   // Add your profile URLs here when ready. Empty links render as inactive.
-  github: '',
-  instagram: '',
+  github: 'https://github.com/snehas1234',
+  
   resumeUrl: '/resume.pdf',
 }
 
@@ -28,13 +28,12 @@ export const sectionIds = ['home', 'about', 'journey', 'skills', 'projects', 'co
 
 export const socialLinks: SocialLink[] = [
   { label: 'LinkedIn', href: personal.linkedin, icon: FiLinkedin },
-  { label: 'Instagram', href: personal.instagram || undefined, icon: FiInstagram },
+ 
   { label: 'GitHub', href: personal.github || undefined, icon: FiGithub },
 ]
 
 export const contactSocialLinks: SocialLink[] = [
   { label: 'LinkedIn', href: personal.linkedin, icon: FiLinkedin },
   { label: 'GitHub', href: personal.github || undefined, icon: FiGithub },
-  { label: 'Instagram', href: personal.instagram || undefined, icon: FiInstagram },
   { label: 'Email', href: `mailto:${personal.email}`, icon: FiMail },
 ]

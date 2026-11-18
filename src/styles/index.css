@@ -95,7 +95,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 6.5rem;
+    scroll-padding-top: 0;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -178,7 +178,7 @@
   }
 
   section[id] {
-    scroll-margin-top: 6.5rem;
+    scroll-margin-top: calc(4.5rem + 0.5rem);
   }
 }
 

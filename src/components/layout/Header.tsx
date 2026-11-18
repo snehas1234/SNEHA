@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useMotionValue, useSpring } from 'motion/react'
 import { Menu, X } from 'lucide-react'
-import { useEffect, useState, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { navLinks, sectionIds } from '../../data/personal'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { useTheme } from '../../hooks/useTheme'
@@ -16,10 +16,13 @@ export function Header() {
   const { theme, toggleTheme } = useTheme()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const lockedSectionRef = useRef<string | null>(null)
+  const lockTimeoutRef = useRef<number | null>(null)
 
   const { activeSection: observedRaw, setActiveSection } = useActiveSection(
     sectionIds,
-    'home'
+    'home',
+    lockedSectionRef
   )
   const activeSection = toDisplay(observedRaw) as DisplaySection
 
@@ -51,11 +54,18 @@ export function Header() {
     return () => desktopQuery.removeEventListener('change', closeOnDesktop)
   }, [])
 
-  const handleLinkClick = (id: DisplaySection) => {
-    setActiveSection(id)
-  }
+  const clearScrollLock = useCallback(() => {
+    lockedSectionRef.current = null
+    if (lockTimeoutRef.current !== null) {
+      window.clearTimeout(lockTimeoutRef.current)
+      lockTimeoutRef.current = null
+    }
+  }, [])
+
+  useEffect(() => () => clearScrollLock(), [clearScrollLock])
 
   /* ---------- Desktop sliding pill ---------- */
+  const headerRef = useRef<HTMLElement>(null)
   const navShellRef = useRef<HTMLDivElement>(null)
   const linkRefs = useRef<Record<DisplaySection, HTMLAnchorElement | null>>({
     home: null,
@@ -75,17 +85,43 @@ export function Header() {
   const springTop = useSpring(pillTop, { stiffness: 500, damping: 30 })
   const springHeight = useSpring(pillHeight, { stiffness: 500, damping: 30 })
 
-  useEffect(() => {
+  const updateDesktopPill = useCallback(() => {
     const el = linkRefs.current[activeSection]
     const shell = navShellRef.current
     if (!el || !shell) return
+
     const rect = el.getBoundingClientRect()
     const srect = shell.getBoundingClientRect()
-    pillLeft.set(rect.left - srect.left)
+
+    pillLeft.set(rect.left - srect.left - shell.clientLeft)
     pillWidth.set(rect.width)
-    pillTop.set(rect.top - srect.top)
+    pillTop.set(rect.top - srect.top - shell.clientTop)
     pillHeight.set(rect.height)
   }, [activeSection, pillLeft, pillWidth, pillTop, pillHeight])
+
+  useLayoutEffect(() => {
+    const frame = window.requestAnimationFrame(updateDesktopPill)
+    return () => window.cancelAnimationFrame(frame)
+  }, [updateDesktopPill])
+
+  useEffect(() => {
+    const shell = navShellRef.current
+    if (!shell) return
+
+    const onResize = () => updateDesktopPill()
+    window.addEventListener('resize', onResize)
+
+    let observer: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(onResize)
+      observer.observe(shell)
+    }
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      observer?.disconnect()
+    }
+  }, [updateDesktopPill])
 
   /* ---------- Mobile sliding pill ---------- */
   const mobileMenuRef = useRef<HTMLDivElement>(null)
@@ -102,24 +138,99 @@ export function Header() {
   const mSpringTop = useSpring(mpillTop, { stiffness: 500, damping: 30 })
   const mSpringHeight = useSpring(mpillHeight, { stiffness: 500, damping: 30 })
 
-  useEffect(() => {
+  const updateMobilePill = useCallback(() => {
+    if (!menuOpen) return
+
     const el = mobileLinkRefs.current[activeSection]
     const menu = mobileMenuRef.current
     if (!el || !menu) return
+
     const rect = el.getBoundingClientRect()
     const mrect = menu.getBoundingClientRect()
-    mpillTop.set(rect.top - mrect.top)
+
+    mpillTop.set(rect.top - mrect.top - menu.clientTop)
     mpillHeight.set(rect.height)
-  }, [activeSection, mpillTop, mpillHeight])
+  }, [activeSection, menuOpen, mpillTop, mpillHeight])
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    const frame = window.requestAnimationFrame(updateMobilePill)
+    return () => window.cancelAnimationFrame(frame)
+  }, [menuOpen, updateMobilePill])
+
+  useEffect(() => {
+    if (!menuOpen) return
+
+    const menu = mobileMenuRef.current
+    if (!menu) return
+
+    const onResize = () => updateMobilePill()
+    window.addEventListener('resize', onResize)
+
+    let observer: ResizeObserver | null = null
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(onResize)
+      observer.observe(menu)
+    }
+
+    return () => {
+      window.removeEventListener('resize', onResize)
+      observer?.disconnect()
+    }
+  }, [menuOpen, updateMobilePill])
+
+  const scrollToSection = useCallback(
+    (id: DisplaySection, href: string) => {
+      clearScrollLock()
+      lockedSectionRef.current = id
+      setActiveSection(id)
+
+      const target = document.getElementById(id)
+      if (!target) {
+        clearScrollLock()
+        return
+      }
+
+      const headerHeight = headerRef.current?.getBoundingClientRect().height ?? 72
+      const styles = window.getComputedStyle(target)
+      const rootStyles = window.getComputedStyle(document.documentElement)
+      const scrollMarginTop = Number.parseFloat(styles.scrollMarginTop) || 0
+      const scrollPaddingTop = Number.parseFloat(rootStyles.scrollPaddingTop) || 0
+      const clearance = scrollMarginTop + scrollPaddingTop || Math.ceil(headerHeight) + 8
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const lenis = window.__lenis
+
+      if (lenis) {
+        lenis.scrollTo(target, { offset: 0, immediate: prefersReducedMotion })
+      } else {
+        const top = target.getBoundingClientRect().top + window.scrollY - clearance
+        window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+      }
+
+      if (window.location.hash !== href) {
+        window.history.pushState(null, '', href)
+      }
+
+      lockTimeoutRef.current = window.setTimeout(() => {
+        lockedSectionRef.current = null
+        lockTimeoutRef.current = null
+      }, prefersReducedMotion ? 0 : 1300)
+    },
+    [clearScrollLock, setActiveSection]
+  )
 
   return (
-    <header className="site-header" data-scrolled={scrolled}>
+    <header ref={headerRef} className="site-header" data-scrolled={scrolled}>
       <div className="container-page flex h-[4.5rem] items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
         <a
           href="#home"
           className="wordmark w-fit"
           aria-label="Sneha S. — back to home"
-          onClick={() => setMenuOpen(false)}
+          onClick={(event) => {
+            event.preventDefault()
+            setMenuOpen(false)
+            scrollToSection('home', '#home')
+          }}
         >
           Sneha <em>S.</em>
         </a>
@@ -138,7 +249,10 @@ export function Header() {
                   className="nav-link"
                   data-active={activeSection === id}
                   aria-current={activeSection === id ? 'page' : undefined}
-                  onClick={() => handleLinkClick(id)}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    scrollToSection(id, link.href)
+                  }}
                 >
                   {link.label}
                 </a>
@@ -197,8 +311,9 @@ export function Header() {
                       className="mobile-link"
                       data-active={activeSection === id}
                       aria-current={activeSection === id ? 'page' : undefined}
-                      onClick={() => {
-                        handleLinkClick(id)
+                      onClick={(event) => {
+                        event.preventDefault()
+                        scrollToSection(id, link.href)
                         setMenuOpen(false)
                       }}
                     >
@@ -222,7 +337,15 @@ export function Header() {
                   <span className="text-[0.65rem] tracking-[0.08em] text-muted uppercase">
                     Web Developer · Kerala
                   </span>
-                  <a href="#contact" className="text-xs font-medium text-accent" onClick={() => setMenuOpen(false)}>
+                  <a
+                    href="#contact"
+                    className="text-xs font-medium text-accent"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      scrollToSection('contact', '#contact')
+                      setMenuOpen(false)
+                    }}
+                  >
                     Let&apos;s connect
                   </a>
                 </div>

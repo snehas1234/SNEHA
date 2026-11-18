@@ -22,11 +22,9 @@ export interface PersonalDetails {
   roles: string[]
   location: string
   education: string
-  specialization: string
   email: string
   linkedin: string
   github: string
-  instagram: string
   resumeUrl: string
 }
 

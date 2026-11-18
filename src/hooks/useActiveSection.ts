@@ -1,26 +1,46 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 
-export function useActiveSection(sectionIds: string[], fallback: string) {
+export function useActiveSection(
+  sectionIds: string[],
+  fallback: string,
+  lockedIdRef?: RefObject<string | null>
+) {
   const [activeSection, setActiveSection] = useState(fallback)
+  const ratiosRef = useRef<Map<string, number>>(new Map())
 
   useEffect(() => {
+    const ratios = ratiosRef.current
+    ratios.clear()
+    sectionIds.forEach((id) => ratios.set(id, 0))
+
     const observer = new IntersectionObserver(
       (entries) => {
-        let current = fallback
+        entries.forEach((entry) => {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0)
+        })
+
+        if (lockedIdRef?.current) return
+
+        let bestId: string | null = null
         let bestRatio = 0
 
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio > bestRatio) {
-            bestRatio = entry.intersectionRatio
-            current = entry.target.id
+        sectionIds.forEach((id) => {
+          const ratio = ratios.get(id) ?? 0
+          if (ratio > bestRatio) {
+            bestRatio = ratio
+            bestId = id
           }
         })
 
-        setActiveSection((previous) => (previous === current ? previous : current))
+        if (bestId !== null && bestRatio > 0) {
+          const nextId = bestId
+          setActiveSection((previous) => (previous === nextId ? previous : nextId))
+        }
       },
       // Top margin accounts for the fixed header height so a section only
       // becomes "active" once its heading is fully visible below the header.
-      { root: null, rootMargin: '-80px 0% -60% 0%', threshold: 0 }
+      { root: null, rootMargin: '-80px 0px -60% 0px', threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] }
     )
 
     sectionIds.forEach((id) => {
@@ -29,7 +49,7 @@ export function useActiveSection(sectionIds: string[], fallback: string) {
     })
 
     return () => observer.disconnect()
-  }, [sectionIds, fallback])
+  }, [sectionIds, fallback, lockedIdRef])
 
   return { activeSection, setActiveSection }
 }

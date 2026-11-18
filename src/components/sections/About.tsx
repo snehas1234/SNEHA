@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 import { GraduationCap, MapPin, User } from 'lucide-react'
-import photo from '../../assets/photo.png'
+import myphoto from '../../assets/myphoto.png'
 import { personal } from '../../data/personal'
 import { Reveal } from '../common/Reveal'
 import { SectionHeading } from '../common/SectionHeading'
@@ -23,7 +23,7 @@ export function About() {
           <Reveal className="lg:sticky lg:top-28">
             <motion.div className="about-portrait mx-auto mb-6" animate={{ y: [0, -12, 0] }} transition={{ repeat: Infinity, ease: 'easeInOut', duration: 5 }}>
               <img
-                src={photo}
+                src={myphoto}
                 alt="Portrait of Sneha S."
                 width={738}
                 height={853}
