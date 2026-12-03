@@ -1,5 +1,16 @@
 import { useId } from 'react'
 import type { ProjectVisual } from '../../types'
+import sensorImage from '../../assets/esp.jpeg'
+import booksImage from '../../assets/bookflix_1.webp'
+import visionImage from '../../assets/visual.png'
+import careImage from '../../assets/care.png'
+
+const projectImages: Partial<Record<ProjectVisual, string>> = {
+  sensor: sensorImage,
+  vision: visionImage,
+  books: booksImage,
+  care: careImage,
+}
 
 interface ProjectArtworkProps {
   visual: ProjectVisual
@@ -8,6 +19,16 @@ interface ProjectArtworkProps {
 
 export function ProjectArtwork({ visual, index }: ProjectArtworkProps) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  const image = projectImages[visual]
+
+  if (image) {
+    return (
+      <div className="project-art" aria-hidden="true">
+        <img src={image} alt="" />
+      </div>
+    )
+  }
+
   const backgroundId = `art-bg-${uid}`
   const glowId = `art-glow-${uid}`
   const dotsId = `art-dots-${uid}`
