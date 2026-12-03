@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { ProjectVisual } from '../../types'
-import sensorImage from '../../assets/esp.jpeg'
+import sensorImage from '../../assets/esp.png'
 import booksImage from '../../assets/bookflix_1.webp'
 import visionImage from '../../assets/visual.png'
 import careImage from '../../assets/care.png'
